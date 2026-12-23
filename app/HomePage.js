@@ -28,7 +28,7 @@ function VenueSection({closing,event}){
     <div className="venueFact"><span className="venueFactLabel">Venue</span><strong>{event.venueName}</strong><address>{event.venueAddress}</address></div>
    </div>
    <a className="venueDirections" href={directions} target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗︎</span></a>
-   <p>{closing.note}</p><p className="formStatus">{closing.status}</p>
+   <p>{closing.note}</p>{closing.status&&<p><a className="venueApplyLink" href="/register">{closing.status}</a></p>}
   </div>
   <div className="venueMap">
    <iframe src={embed} title={`Google Maps location of ${event.venueName}`} loading="lazy" referrerPolicy="no-referrer" tabIndex={interactive?0:-1} className={interactive?'interactive':''}/>

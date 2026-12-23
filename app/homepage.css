@@ -201,6 +201,8 @@
 .homepage .venueFact address { font-size:15px; line-height:1.5; font-style:normal; color:#52646b; overflow-wrap:anywhere; }
 .homepage .venueDirections { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-block:10px 4px; font-weight:700; color:var(--home-teal); text-decoration:underline; text-underline-offset:4px; }
 .homepage .venueCopy p { font-size:14px; line-height:1.5; margin:5px 0; }
+.homepage .venueApplyLink { display:inline-flex; align-items:center; min-height:44px; font-weight:700; color:var(--home-teal); text-decoration:underline; text-underline-offset:4px; }
+.homepage .venueApplyLink:hover { color:var(--home-deep); }
 .homepage .venueMap { position:relative; min-width:0; min-height:300px; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--home-line); border-radius:10px; background:white; }
 .homepage .venueMap iframe { width:100%; flex:1; min-height:250px; border:0; display:block; pointer-events:none; }
 .homepage .venueMap iframe.interactive { pointer-events:auto; }

@@ -37,6 +37,13 @@ const {chromium}=require('playwright');
    assert.ok(layout.padding>=16, `Venue card needs inner padding: ${JSON.stringify(layout)}`);
    assert.ok(width>800?layout.map.left>=layout.copy.right:layout.map.top>=layout.copy.bottom, `Venue layout incorrect at ${width}px`);
    if(process.env.SCREENSHOTS){await page.locator('#early').screenshot({path:`${process.env.SCREENSHOTS}/venue-${width}.png`}); await page.locator('.hero').screenshot({path:`${process.env.SCREENSHOTS}/hero-${width}.png`});}
+   const venueApply=venue.getByRole('link',{name:'Apply to attend the two-day workshop.'});
+   assert.equal(await venueApply.getAttribute('href'),'/register');
+   assert.ok((await venueApply.boundingBox()).height>=44);
+   await venueApply.click();
+   await page.waitForURL('**/register',{timeout:60000});
+   await page.getByRole('heading',{name:'ATTENDEE APPLICATION'}).waitFor({timeout:60000});
+   await page.goBack({waitUntil:'domcontentloaded'});
    await apply.click();
    await page.waitForURL('**/register',{timeout:60000});
    await page.getByRole('heading',{name:'ATTENDEE APPLICATION'}).waitFor({timeout:60000});
