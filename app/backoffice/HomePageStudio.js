@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, History, Monitor, Smartphone, Upload, X } from 'lucide-react';
 import HomePage from '../HomePage';
-import { HOMEPAGE_DEFAULT_DOCUMENT, HOMEPAGE_DEFAULT_SEO, homepageMetaDescription, prepareHomepageDocument, validateWorkshopEvent, formatWorkshopDates, workshopSeo } from '../../lib/homepage-content';
+import { HOMEPAGE_DEFAULT_DOCUMENT, HOMEPAGE_DEFAULT_SEO, homepageMetaDescription, prepareHomepageDocument, validateWorkshopEvent, formatWorkshopDates, workshopSeo, workshopClosingCopy } from '../../lib/homepage-content';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 const publicUrl=(supabase,item)=>item?.public_path?supabase.storage.from('cms-media-public').getPublicUrl(item.public_path).data.publicUrl:'';
@@ -31,8 +31,12 @@ export default function HomePageStudio({supabase,profile}){
  const normalizedSeo=workshopSeo(seo,normalizedDraft.homepage.event);
  function changeEvent(key,value){
    const next={...event,[key]:value};
-   change('homepage.event',next);
-   if(!validateWorkshopEvent(next)){const previous=lastValidEvent.current;lastValidEvent.current=next;setSeo(old=>workshopSeo(old,next,previous));}
+   if(!validateWorkshopEvent(next)){
+     const previous=lastValidEvent.current;
+     lastValidEvent.current=next;
+     setDraft(old=>{const updated=clone(old);updated.homepage.event=next;updated.homepage.closing=workshopClosingCopy(updated.homepage.closing,next,previous);return updated});
+     setSeo(old=>workshopSeo(old,next,previous));
+   }else change('homepage.event',next);
  }
  function validateEventBeforeSave(){
    if(eventError){setError(eventError);setTab('content');return false}

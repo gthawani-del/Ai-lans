@@ -90,3 +90,28 @@ test('generated social copy refreshes even after dates previously changed',()=>{
   const newSeo=content.workshopSeo(content.HOMEPAGE_DEFAULT_SEO,next,event);
   assert.match(newSeo.og_description,/6–7 March 2027.*New venue/);
 });
+
+
+test('closing copy uses confirmed details, upgrades legacy text, and respects CMS customizations',()=>{
+  const doc=structuredClone(content.HOMEPAGE_DEFAULT_DOCUMENT);
+  const expected='Join us on 30–31 January 2027 at NSCI Club, Mumbai.';
+  assert.equal(doc.homepage.closing.note,expected);
+  assert.equal(doc.homepage.closing.status,'Apply to attend the two-day workshop.');
+  doc.homepage.closing.note='You can apply now; a place is not confirmed by applying.';
+  doc.homepage.closing.status='We will share the confirmed schedule and next steps separately.';
+  const normalized=content.prepareHomepageDocument(doc);
+  assert.equal(normalized.homepage.closing.note,expected);
+  assert.equal(normalized.homepage.closing.status,'Apply to attend the two-day workshop.');
+  assert.notEqual(doc.homepage.closing.note,expected);
+  const event=normalized.homepage.event;
+  const changed={...event,startDate:'2027-03-06',endDate:'2027-03-07',venueName:'New venue'};
+  const closing=content.workshopClosingCopy(normalized.homepage.closing,changed,event);
+  assert.equal(closing.note,'Join us on 6–7 March 2027 at New venue.');
+  const changedAgain={...changed,startDate:'2027-04-10',endDate:'2027-04-11'};
+  assert.equal(content.workshopClosingCopy(closing,changedAgain,changed).note,'Join us on 10–11 April 2027 at New venue.');
+  normalized.homepage.closing.note='Custom note';
+  normalized.homepage.closing.status='Custom status';
+  const custom=content.prepareHomepageDocument(normalized);
+  assert.equal(custom.homepage.closing.note,'Custom note');
+  assert.equal(custom.homepage.closing.status,'Custom status');
+});
