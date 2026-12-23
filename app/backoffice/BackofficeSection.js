@@ -38,7 +38,7 @@ export default function BackofficeSection({section}){
  const router=useRouter();
  const searchParams=useSearchParams();
  const {session,profile,ready,supabase}=useAdminSession();
- const [data,setData]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('ai-lab-admin-data')||'null')}catch{return null}});const [loading,setLoading]=useState(()=>{try{return !sessionStorage.getItem('ai-lab-admin-data')}catch{return true}});const [error,setError]=useState('');
+ const [data,setData]=useState(null);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
  const [theme,setTheme]=useState('light');const [scale,setScale]=useState(100);const [range,setRange]=useState('30d');const [lastRefresh,setLastRefresh]=useState(null);const [profileOpen,setProfileOpen]=useState(false);const [openNavGroup,setOpenNavGroup]=useState('Attendees');const [query,setQuery]=useState('');const [volunteers,setVolunteers]=useState([]);const [selectedVolunteer,setSelectedVolunteer]=useState(null);const [volunteerStatus,setVolunteerStatus]=useState('all');const [volunteerSettings,setVolunteerSettings]=useState(null);
  const workshop='ai-lab-mumbai-2026';
  const sidebarNavRef=useRef(null);
@@ -49,7 +49,7 @@ export default function BackofficeSection({section}){
  useEffect(()=>{const q=searchParams.get('q');if(q)setQuery(q)},[section,searchParams]);
  function navItemActive(href){const [path,qs]=href.split('?');const target=path.split('/').filter(Boolean).pop()||'dashboard';if(target!==section)return false;if(!qs)return section==='volunteers'?!(searchParams.get('status')):true;const expected=new URLSearchParams(qs);for(const [k,v] of expected.entries())if(searchParams.get(k)!==v)return false;return true}
  function toggleNav(group){setOpenNavGroup(current=>{const next=current===group?null:group;try{if(next)sessionStorage.setItem('ai-lab-admin-nav',next);else sessionStorage.removeItem('ai-lab-admin-nav')}catch{}return next})}
- async function load(){if(!session)return;if(['pages','media','forms'].includes(section)){setLoading(false);return}setLoading(true);setError('');try{const r=await fetch(`${API}?workshop_key=${encodeURIComponent(workshop)}`,{headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_PUBLISHABLE_KEY}});const j=await r.json();if(!r.ok)throw new Error(j.error||'Could not load data');setData(j);try{sessionStorage.setItem('ai-lab-admin-data',JSON.stringify(j))}catch{}setLastRefresh(new Date())}catch(e){setError(e.message)}finally{setLoading(false)}}
+ async function load(){if(!session)return;if(['pages','media','forms'].includes(section)){setLoading(false);return}setLoading(true);setError('');try{const r=await fetch(`${API}?workshop_key=${encodeURIComponent(workshop)}`,{headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_PUBLISHABLE_KEY}});const j=await r.json();if(!r.ok)throw new Error(j.error||'Could not load data');setData(j);setLastRefresh(new Date())}catch(e){setError(e.message)}finally{setLoading(false)}}
  useEffect(()=>{load()},[session,section]);
  useEffect(()=>{if(!session||!['volunteers','volunteer-analysis','workshop-table-assignment','workshop-volunteers','workshop-reports','volunteer-reports'].includes(section))return;(async()=>{try{const r=await fetch(VOLUNTEER_API,{headers:{Authorization:'Bearer '+session.access_token,apikey:SUPABASE_PUBLISHABLE_KEY}});const j=await r.json();if(r.ok)setVolunteers(j.applications||[])}catch{}})()},[session,section]);
  useEffect(()=>{if(section!=='volunteers')return;setVolunteerStatus(searchParams.get('status')||'all')},[section,searchParams]);
@@ -150,7 +150,7 @@ function SystemHealthWorkspace({supabase}){
    const ses=(await supabase.auth.getSession()).data.session;if(!ses)throw new Error('Admin session unavailable');
    const [backendRes,appRes]=await Promise.all([
     fetch(SYSTEM_HEALTH_API,{headers:{Authorization:'Bearer '+ses.access_token,apikey:SUPABASE_PUBLISHABLE_KEY},cache:'no-store'}),
-    fetch('/api/system-health',{cache:'no-store'})
+    fetch('/api/system-health',{headers:{Authorization:'Bearer '+ses.access_token},cache:'no-store'})
    ]);
    const [backend,app]=await Promise.all([backendRes.json(),appRes.json()]);
    const errors=[];
@@ -279,7 +279,6 @@ function AttendeeDirectory({attendees=[],data,setData,profile,supabase}){
      if(!response.ok)throw new Error(j.error||'Could not update state');
      setData(prev=>{
        const next={...prev,attendees:(prev?.attendees||[]).map(a=>a.id===selected.id?{...a,...j.attendee}:a)};
-       try{sessionStorage.setItem('ai-lab-admin-data',JSON.stringify(next))}catch{}
        return next;
      });
      setChoice(j.attendee.state_region||'');

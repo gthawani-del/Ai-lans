@@ -3,7 +3,7 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {usePathname,useRouter} from 'next/navigation';
 import {getSupabaseBrowserClient} from '../../lib/supabase-browser';
-import {adminSessionClockValid,clearAdminSessionClock,endAdminSession} from '../../lib/backoffice-session';
+import {adminSessionClockValid,clearAdminSessionClock,endAdminSession,purgeLegacyAdminData} from '../../lib/backoffice-session';
 
 const AdminSessionContext=createContext(null);
 
@@ -18,6 +18,7 @@ export function AdminSessionProvider({children}){
 
   useEffect(()=>{
     let live=true;
+    purgeLegacyAdminData();
     setReady(false);
     (async()=>{
       try{

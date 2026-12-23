@@ -113,8 +113,8 @@ function SuccessScreen({success,theme,textScale,event}){
   return <main className="paymentSuccessPage" data-theme={theme} data-text-scale={textScale} style={{fontSize:`${textScale}%`}}>
     <div className="successContent" aria-live="polite">
       <small>weareailabs</small>
-      <h1>{success.existing?'Application already on file':'Application received'}</h1>
-      <p className="successLead">{success.existing?'We found an existing registration for this email. Contact the team if you need to update it.':'Your application has been saved for the workshop team to review.'} No payment has been taken by this form, and this acknowledgement does not confirm a workshop place.</p>
+      <h1>Application received</h1>
+      <p className="successLead">Your submission has been received. If an application is already on file, its details remain unchanged. No payment has been taken by this form, and this acknowledgement does not confirm a workshop place.</p>
       <div className="successMeta">
         <div><span>Attendee</span><b>{success.full_name}</b></div>
         {success.email&&<div><span>Application email</span><b style={{overflowWrap:'anywhere'}}>{success.email}</b></div>}
@@ -122,7 +122,7 @@ function SuccessScreen({success,theme,textScale,event}){
         <div><span>Application reference</span><b style={{overflowWrap:'anywhere'}}>{success.reference}</b></div>
       </div>
       <h2>What happens next?</h2>
-      <p>The workshop team will review your application and contact you using your supplied details about the next steps, workshop schedule and participation decision. No response date has been announced.</p>
+      <p>The workshop team will review your application and contact you using the contact details on file about the next steps, workshop schedule and participation decision. No response date has been announced.</p>
       <p>The workshop fee is ₹25,000 per participant. If your application is selected, the team will share payment and refund details separately. No payment has been taken here.</p>
       <p>Please do not submit another application. To correct or update your answers, contact <a href="mailto:connect@weareailabs.com">connect@weareailabs.com</a> and include your application reference.</p>
       <a href="/" className="successReturn">Return to weareailabs →</a>
