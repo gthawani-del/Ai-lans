@@ -115,3 +115,106 @@ test('closing copy uses confirmed details, upgrades legacy text, and respects CM
   assert.equal(custom.homepage.closing.note,'Custom note');
   assert.equal(custom.homepage.closing.status,'Custom status');
 });
+
+test('the legacy CMS draft receives all approved workshop copy upgrades without changing layout or authored text',()=>{
+  const legacy=structuredClone(content.HOMEPAGE_DEFAULT_DOCUMENT);
+  delete legacy.homepage.event;
+  const saved={
+  "details": {
+    "cta": "Apply for the workshop",
+    "intro": "Know what is planned, what you will work on and which arrangements are still being confirmed.",
+    "items": [
+      {
+        "body": "Two-day, in-person workshop in Mumbai. Dates, venue and daily hours are to be confirmed.",
+        "title": "Format"
+      },
+      {
+        "body": "Work on a real business problem and aim for a usable AI prototype (MVP), with a practical next-step plan. The exact scope depends on the problem and available resources.",
+        "title": "Build focus"
+      },
+      {
+        "body": "Individual versus team-based working arrangements and participant-to-facilitator ratio will be confirmed before the event.",
+        "title": "How you build"
+      },
+      {
+        "body": "Device requirements, workshop accounts and any paid AI-tool subscriptions will be clarified before attendance is finalized. Do not purchase subscriptions solely to apply.",
+        "title": "What to bring"
+      },
+      {
+        "body": "The workshop fee is ₹25,000 per participant. Payment timing, taxes (if applicable), and travel, accommodation, food and parking arrangements will be clarified before payment. Applying requires no payment.",
+        "title": "Fees and logistics"
+      },
+      {
+        "body": "Applications are reviewed. Submission does not guarantee a place; the team will communicate selection, schedule and payment instructions separately.",
+        "title": "Application process"
+      }
+    ],
+    "eyebrow": "THE PRACTICAL DETAILS",
+    "heading": "Before you apply"
+  },
+  "faqs": [
+    {
+      "answer": "Founders, CXOs, business owners, senior professionals and independent professionals who want to use AI on practical business problems.",
+      "question": "Who should attend?"
+    },
+    {
+      "answer": "No. Coding experience is not required. The application asks about your current AI familiarity so the team can plan support.",
+      "question": "Do I need to know how to code?"
+    },
+    {
+      "answer": "You’ll work toward a practical AI prototype addressing a business workflow. The exact prototype is determined by your problem, usable information and the workshop’s confirmed setup. A production-ready product is not guaranteed.",
+      "question": "What will I build?"
+    },
+    {
+      "answer": "You should be able to describe a process or problem you would like to improve. You do not need a finished solution or technical specification.",
+      "question": "Do I need a business idea already?"
+    },
+    {
+      "answer": "Examples include spreadsheets, PDFs, emails or CRM workflows. Do not share confidential company data in the application; only use representative information you are permitted to use.",
+      "question": "What data or systems can I use?"
+    },
+    {
+      "answer": "Application information is used for workshop review and preparation and is handled as described in our privacy policy. Do not submit passwords, private client data or confidential files. Specific workshop confidentiality arrangements will be communicated before participation.",
+      "question": "Is my idea confidential?"
+    },
+    {
+      "answer": "It is a two-day, in-person workshop in Mumbai. Daily hours, individual or group format and the facilitator ratio are pending confirmation.",
+      "question": "How much time is required, and will I work alone?"
+    },
+    {
+      "answer": "Equipment and tool requirements are not finalized. Please do not buy subscriptions to apply. Requirements will be shared with selected applicants in advance.",
+      "question": "Do I need a laptop or paid AI subscriptions?"
+    },
+    {
+      "answer": "The workshop fee is ₹25,000 per participant. Payment and refund terms, taxes (if applicable), travel, accommodation, meals and parking arrangements will be communicated before payment. This application does not collect payment.",
+      "question": "Is there a fee? Are travel and meals included?"
+    },
+    {
+      "answer": "Mumbai, India. Dates, venue and daily hours will be announced. The team reviews applications and contacts applicants with the next steps. Applying does not confirm a place.",
+      "question": "When and where? What happens after I apply?"
+    }
+  ]
+};
+  legacy.homepage.details=saved.details;
+  legacy.homepage.faqs=saved.faqs;
+  const before=structuredClone(legacy);
+  const updated=content.prepareHomepageDocument(legacy);
+  const current=content.HOMEPAGE_DEFAULT_DOCUMENT.homepage;
+  assert.deepEqual(updated.homepage.details,current.details);
+  assert.deepEqual(updated.homepage.faqs,current.faqs);
+  assert.deepEqual(legacy,before);
+  assert.deepEqual(updated.homepage.hero,current.hero);
+  assert.deepEqual(updated.homepage.transformation,current.transformation);
+  assert.equal(updated.homepage.details.items.length,6);
+  assert.equal(updated.homepage.faqs.length,10);
+  assert.match(updated.homepage.details.items[4].body,/₹25,000.*Applying is free/);
+  assert.match(updated.homepage.faqs[5].answer,/privacy policy.*Do not submit passwords/);
+  legacy.homepage.details.heading='My workshop heading';
+  legacy.homepage.details.items[1].body='My custom build copy';
+  legacy.homepage.faqs[2].answer='My custom FAQ answer';
+  const custom=content.prepareHomepageDocument(legacy);
+  assert.equal(custom.homepage.details.heading,'My workshop heading');
+  assert.equal(custom.homepage.details.items[1].body,'My custom build copy');
+  assert.equal(custom.homepage.faqs[2].answer,'My custom FAQ answer');
+  assert.deepEqual(content.prepareHomepageDocument(updated),updated);
+});
