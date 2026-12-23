@@ -21,7 +21,7 @@
 
 - [x] Review corrections: stable generated-row markers, two consecutive dates, CMS mobile venue layout and local SQL persistence test.
 
-**Deployment order:** Apply migration `20261223071551_homepage_workshop_event_validation.sql` to production only after approval; then merge feature branch, verify Vercel deployment and CMS preview. Existing legacy revisions are accepted. Do not publish an existing draft without checking its unrelated changes.
+**Deployment order:** Apply migration `20261223074122_homepage_workshop_event_validation.sql` to production only after approval; then merge feature branch, verify Vercel deployment and CMS preview. Existing legacy revisions are accepted. Do not publish an existing draft without checking its unrelated changes.
 
 ## Review focus
 Legacy missing or invalid dates; cross-month and cross-year date formatting; arbitrary CMS map strings; preserving custom unrelated text; no overflow on narrow mobile or broken form navigation; CMS can edit dates without overriding unrelated media/SEO settings.

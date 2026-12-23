@@ -10,7 +10,7 @@ const {PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
     await db.exec('create schema cms_private; create table public.cms_page_revisions(document jsonb not null);');
     const write=document=>db.query('insert into public.cms_page_revisions(document) values ($1::jsonb)',[JSON.stringify(document)]);
     await write({homepage:{hero:{availability:'COMING SOON'}}});
-    const migration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261223071551_homepage_workshop_event_validation.sql'),'utf8');
+    const migration=fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261223074122_homepage_workshop_event_validation.sql'),'utf8');
     await db.exec(migration);
     const good={startDate:'2027-01-30',endDate:'2027-01-31',venueName:'NSCI Club, Mumbai',venueAddress:'Worli, Mumbai, India'};
     await write({homepage:{event:good}});
