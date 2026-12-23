@@ -177,3 +177,43 @@
 .homepage .workshopDetailsApply:focus-visible{outline:3px solid #2c8b65;outline-offset:3px}
 @media(max-width:950px){.homepage .workshopFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.homepage .workshopFacts{grid-template-columns:1fr}.homepage .workshopFacts>div{padding:19px 0}.homepage .workshopDetails{padding:40px 20px}.homepage .workshopDetailsHeading{margin-bottom:20px}.homepage .workshopDetailsApply{width:100%;justify-content:center}}
+
+
+/* Reuse the existing #early anchor and palette for confirmed workshop logistics. */
+.homepage .venueSection {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:stretch;
+  gap:clamp(20px,4vw,50px);
+  padding:clamp(24px,4vw,48px);
+  max-width:1360px;
+  margin:0 auto 28px;
+  border-radius:10px;
+  background:var(--home-soft);
+  overflow:hidden;
+}
+.homepage .venueSection>.venueCopy { display:block; min-width:0; }
+.homepage .venueCopy h2 { margin:0 0 20px; color:var(--home-ink); font-size:clamp(23px,2.5vw,34px); line-height:1.15; }
+.homepage .venueFacts { display:grid; gap:17px; }
+.homepage .venueFact { display:grid; gap:5px; }
+.homepage .venueFactLabel { font-size:12px; font-weight:700; color:var(--home-teal); }
+.homepage .venueFact strong { font-size:clamp(18px,1.7vw,23px); line-height:1.3; color:var(--home-ink); overflow-wrap:anywhere; }
+.homepage .venueFact address { font-size:15px; line-height:1.5; font-style:normal; color:#52646b; overflow-wrap:anywhere; }
+.homepage .venueDirections { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-block:10px 4px; font-weight:700; color:var(--home-teal); text-decoration:underline; text-underline-offset:4px; }
+.homepage .venueCopy p { font-size:14px; line-height:1.5; margin:5px 0; }
+.homepage .venueMap { position:relative; min-width:0; min-height:300px; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--home-line); border-radius:10px; background:white; }
+.homepage .venueMap iframe { width:100%; flex:1; min-height:250px; border:0; display:block; pointer-events:none; }
+.homepage .venueMap iframe.interactive { pointer-events:auto; }
+.homepage .venueMap .venueMapToggle { width:100%; height:auto; min-height:44px; border:0; border-top:1px solid var(--home-line); border-radius:0; padding:9px 12px; color:var(--home-teal); background:#fff; font-size:13px; font-weight:700; cursor:pointer; }
+@media(max-width:800px) {
+  .homepage .venueSection { grid-template-columns:minmax(0,1fr); margin:0 20px 28px; padding:20px; gap:18px; }
+  .homepage .venueMap { min-height:0; }
+  .homepage .venueMap iframe { flex:none; height:240px; min-height:220px; }
+  .homepage .venueCopy h2 { font-size:23px; }
+}
+
+/* The CMS mobile preview is a narrow wrapper inside a desktop viewport. */
+.boHomePreviewViewport.mobile .homepage .venueSection { grid-template-columns:minmax(0,1fr); margin:0 20px 28px; padding:20px; gap:18px; }
+.boHomePreviewViewport.mobile .homepage .venueMap { min-height:0; }
+.boHomePreviewViewport.mobile .homepage .venueMap iframe { flex:none; height:240px; min-height:220px; }
+.boHomePreviewViewport.mobile .homepage .venueCopy h2 { font-size:23px; }

@@ -14,6 +14,6 @@ import './cms-form-governance.css';
 import './backoffice/backoffice-sections.css';
 import BackofficeShellBehavior from './BackofficeShellBehavior';
 import { createPageMetadata } from '../lib/seo';
-export const metadata={...createPageMetadata({title:'weareailabs | ELIV8 LYF',description:'A hands-on AI business workshop for founders, CXOs and business owners. Mumbai — coming soon.',path:'/',indexable:true,follow:true,seo:{og_description:'Stop learning about AI. Start building with it.'}}),icons:{icon:'/favicon.ico'}};
+export const metadata={...createPageMetadata({title:'weareailabs | ELIV8 LYF',description:'A hands-on AI business workshop for founders, CXOs and business owners. An in-person workshop in Mumbai.',path:'/',indexable:true,follow:true,seo:{og_description:'Stop learning about AI. Start building with it.'}}),icons:{icon:'/favicon.ico'}};
 export const viewport={width:'device-width',initialScale:1};
 export default function RootLayout({children}){return <html lang="en"><body>{children}<BackofficeShellBehavior/></body></html>}
