@@ -1,3 +1,4 @@
+import {requireDiagnosticAdmin} from '../../../lib/backoffice-diagnostic-auth.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 
@@ -19,7 +20,8 @@ async function probe(name,url,init={}){
   }
 }
 
-export async function GET(){
+export async function GET(request){
+  const denied=await requireDiagnosticAdmin(request);if(denied)return denied;
   const base='https://zvmmgkspdgbfcqmnizga.supabase.co';
   const results=await Promise.all([
     probe('auth-health',base+'/auth/v1/health'),

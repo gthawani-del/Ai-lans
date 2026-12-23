@@ -1,3 +1,4 @@
+import {requireDiagnosticAdmin} from '../../../lib/backoffice-diagnostic-auth.mjs';
 export const dynamic='force-dynamic';
 
 function resultBase(id,group,service,source){
@@ -29,6 +30,7 @@ async function fetchWithTimeout(url,init={},timeout=8000){
 }
 
 export async function GET(request){
+  const denied=await requireDiagnosticAdmin(request);if(denied)return denied;
   const requestOrigin=new URL(request.url).origin;
   const productionHost=process.env.VERCEL_PROJECT_PRODUCTION_URL||process.env.VERCEL_URL||'';
   const appOrigin=productionHost?('https://'+productionHost.replace(/^https?:\/\//,'')):requestOrigin;
