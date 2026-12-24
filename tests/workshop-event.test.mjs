@@ -4,7 +4,7 @@ import * as content from '../lib/homepage-content.js';
 
 test('confirmed workshop event is offered in the default CMS document', () => {
   const event=content.HOMEPAGE_DEFAULT_DOCUMENT.homepage.event;
-  assert.deepEqual(event,{startDate:'2027-01-30',endDate:'2027-01-31',venueName:'NSCI Club, Mumbai',venueAddress:'National Sports Club of India, Lala Lajpatrai Marg, Worli, Mumbai, Maharashtra 400018, India'});
+  assert.deepEqual(event,{startDate:'2027-02-27',endDate:'2027-02-28',venueName:'NSCI Club, Mumbai',venueAddress:'National Sports Club of India, Lala Lajpatrai Marg, Worli, Mumbai, Maharashtra 400018, India'});
 });
 
 test('legacy homepage upgrades without mutating other copy or hero media', () => {
@@ -20,12 +20,12 @@ test('legacy homepage upgrades without mutating other copy or hero media', () =>
   legacy.homepage.hero.description='Custom hero';
   legacy.homepage.hero.source={type:'youtube',video_id:'abc123def45'};
   const normalized=content.prepareHomepageDocument(legacy);
-  assert.equal(normalized.homepage.hero.availability,'30–31 JAN 2027');
+  assert.equal(normalized.homepage.hero.availability,'27–28 FEB 2027');
   assert.equal(normalized.homepage.hero.description,'Custom hero');
   assert.deepEqual(normalized.homepage.hero.source,legacy.homepage.hero.source);
   assert.equal(legacy.homepage.hero.availability,'COMING SOON');
-  assert.match(normalized.homepage.details.items[0].body,/30–31 January 2027.*NSCI Club, Mumbai/);
-  assert.match(normalized.homepage.faqs.at(-1).answer,/30–31 January 2027.*NSCI Club, Mumbai/);
+  assert.match(normalized.homepage.details.items[0].body,/27–28 February 2027.*NSCI Club, Mumbai/);
+  assert.match(normalized.homepage.faqs.at(-1).answer,/27–28 February 2027.*NSCI Club, Mumbai/);
 });
 
 test('editing event dates and venue updates derived hero, FAQ, map and metadata', () => {
@@ -48,21 +48,21 @@ test('editing event dates and venue updates derived hero, FAQ, map and metadata'
 test('invalid or reversed dates and missing venue are rejected for CMS saving', () => {
   const event=content.HOMEPAGE_DEFAULT_DOCUMENT.homepage.event;
   assert.ok(content.validateWorkshopEvent({...event,startDate:'2027-02-30'}));
-  assert.ok(content.validateWorkshopEvent({...event,endDate:'2027-01-29'}));
+  assert.ok(content.validateWorkshopEvent({...event,endDate:'2027-02-26'}));
   assert.ok(content.validateWorkshopEvent({...event,venueAddress:'  '}));
   assert.equal(content.validateWorkshopEvent(event),'');
 });
 
 test('a single date and a cross-year range display without a misleading year', () => {
   const event=content.HOMEPAGE_DEFAULT_DOCUMENT.homepage.event;
-  assert.equal(content.formatWorkshopDates({...event,endDate:event.startDate}),'30 January 2027');
+  assert.equal(content.formatWorkshopDates({...event,endDate:event.startDate}),'27 February 2027');
   assert.equal(content.formatWorkshopDates({...event,startDate:'2027-12-31',endDate:'2028-01-01'}),'31 December 2027–1 January 2028');
 });
 
 test('custom SEO text is preserved and default announcement text follows the event', () => {
   const event=content.HOMEPAGE_DEFAULT_DOCUMENT.homepage.event;
   assert.equal(content.workshopSeo({og_description:'My custom social copy'},event).og_description,'My custom social copy');
-  assert.match(content.workshopSeo({og_description:'Stop learning about AI. Start building with it. Mumbai — dates to be announced.'},event).og_description,/30–31 January 2027.*NSCI Club, Mumbai/);
+  assert.match(content.workshopSeo({og_description:'Stop learning about AI. Start building with it. Mumbai — dates to be announced.'},event).og_description,/27–28 February 2027.*NSCI Club, Mumbai/);
 });
 
 test('managed card and FAQ stay synchronized after their display labels are renamed', () => {
@@ -80,8 +80,8 @@ test('managed card and FAQ stay synchronized after their display labels are rena
 
 test('two-day workshop rejects a one-day or three-day range', () => {
   const event=content.HOMEPAGE_DEFAULT_DOCUMENT.homepage.event;
-  assert.ok(content.validateWorkshopEvent({...event,endDate:'2027-01-30'}));
-  assert.ok(content.validateWorkshopEvent({...event,endDate:'2027-02-01'}));
+  assert.ok(content.validateWorkshopEvent({...event,endDate:'2027-02-27'}));
+  assert.ok(content.validateWorkshopEvent({...event,endDate:'2027-03-01'}));
 });
 
 test('generated social copy refreshes even after dates previously changed',()=>{
@@ -94,7 +94,7 @@ test('generated social copy refreshes even after dates previously changed',()=>{
 
 test('closing copy uses confirmed details, upgrades legacy text, and respects CMS customizations',()=>{
   const doc=structuredClone(content.HOMEPAGE_DEFAULT_DOCUMENT);
-  const expected='Join us on 30–31 January 2027 at NSCI Club, Mumbai.';
+  const expected='Join us on 27–28 February 2027 at NSCI Club, Mumbai.';
   assert.equal(doc.homepage.closing.note,expected);
   assert.equal(doc.homepage.closing.status,'Apply to attend the two-day workshop.');
   doc.homepage.closing.note='You can apply now; a place is not confirmed by applying.';
@@ -217,4 +217,34 @@ test('the legacy CMS draft receives all approved workshop copy upgrades without 
   assert.equal(custom.homepage.details.items[1].body,'My custom build copy');
   assert.equal(custom.homepage.faqs[2].answer,'My custom FAQ answer');
   assert.deepEqual(content.prepareHomepageDocument(updated),updated);
+});
+
+
+test('stored January workshop drafts are rescheduled, including managed copy and public event metadata',()=>{
+  const old=structuredClone(content.HOMEPAGE_DEFAULT_DOCUMENT);
+  old.homepage.event={startDate:'2027-01-30',endDate:'2027-01-31',venueName:'NSCI Club, Mumbai',venueAddress:'Existing CMS venue address, India'};
+  old.homepage.hero.availability='30–31 JAN 2027';
+  old.homepage.hero.description='Keep my custom description.';
+  old.homepage.closing.note='Join us on 30–31 January 2027 at NSCI Club, Mumbai.';
+  old.homepage.details.items[0].body='Two-day, in-person workshop on 30–31 January 2027 at NSCI Club, Mumbai.';
+  old.homepage.faqs.at(-1).answer='The workshop is on 30–31 January 2027 at NSCI Club, Mumbai. Apply to attend. Our team will contact you regarding the next steps.';
+  const before=structuredClone(old), normalized=content.prepareHomepageDocument(old);
+  assert.deepEqual(normalized.homepage.event,{...old.homepage.event,startDate:'2027-02-27',endDate:'2027-02-28'});
+  assert.equal(normalized.homepage.hero.availability,'27–28 FEB 2027');
+  assert.equal(normalized.homepage.hero.description,'Keep my custom description.');
+  assert.equal(normalized.homepage.closing.note,'Join us on 27–28 February 2027 at NSCI Club, Mumbai.');
+  assert.equal(normalized.homepage.closing.body,'27–28 February 2027');
+  assert.match(normalized.homepage.details.items[0].body,/27–28 February 2027/);
+  assert.match(normalized.homepage.faqs.at(-1).answer,/27–28 February 2027/);
+  assert.equal(content.workshopEventJsonLd(normalized.homepage.event).startDate,'2027-02-27');
+  assert.equal(content.workshopEventJsonLd(normalized.homepage.event).endDate,'2027-02-28');
+  assert.equal(content.workshopSeo({og_description:'Stop learning about AI. Start building with it. 30–31 January 2027 · NSCI Club, Mumbai.'},normalized.homepage.event).og_description,'Stop learning about AI. Start building with it. 27–28 February 2027 · NSCI Club, Mumbai.');
+  assert.deepEqual(old,before);
+  assert.deepEqual(content.prepareHomepageDocument(normalized),normalized);
+});
+
+test('an independently scheduled future CMS event remains editable',()=>{
+  const doc=structuredClone(content.HOMEPAGE_DEFAULT_DOCUMENT);
+  doc.homepage.event={...doc.homepage.event,startDate:'2027-04-10',endDate:'2027-04-11'};
+  assert.equal(content.prepareHomepageDocument(doc).homepage.hero.availability,'10–11 APR 2027');
 });
